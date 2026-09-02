@@ -1,4 +1,4 @@
-package com.example.fitnesstrackerapp.ui.theme
+package com.example.fitnesstrackerapp.ui.dashboard
 
 import androidx.compose.material3.Typography
 import androidx.compose.ui.text.TextStyle
