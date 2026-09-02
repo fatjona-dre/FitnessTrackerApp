@@ -3,53 +3,63 @@ package com.example.fitnesstrackerapp
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.runtime.*
 import com.example.fitnesstrackerapp.notifications.NotificationHelper
 import com.example.fitnesstrackerapp.sensors.StepCounterManager
-import com.example.fitnesstrackerapp.ui.auth.LoginScreen
 import com.example.fitnesstrackerapp.ui.dashboard.DashboardScreen
+import com.example.fitnesstrackerapp.ui.login.LoginScreen
+import com.example.fitnesstrackerapp.ui.profile.ProfileScreen
 
 class MainActivity : ComponentActivity() {
+
+    private lateinit var stepCounterManager: StepCounterManager
+    private lateinit var notificationHelper: NotificationHelper
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        val stepCounterManager = try {
-            StepCounterManager(this)
-        } catch (e: Exception) {
-            null
-        }
-
-        val notificationHelper = try {
-            NotificationHelper(this)
-        } catch (e: Exception) {
-            null
-        }
+        stepCounterManager = StepCounterManager(this)
+        notificationHelper = NotificationHelper(this)
 
         setContent {
-            MaterialTheme {
-                Surface {
-                    var isLoggedIn by remember { mutableStateOf(false) }
+            // Shteti i faqes kryesore: "login", "dashboard", apo "profile"
+            var currentScreen by remember { mutableStateOf("login") }
+            var loggedInUsername by remember { mutableStateOf("Përdorues") }
 
-                    if (isLoggedIn) {
-                        if (stepCounterManager != null && notificationHelper != null) {
-                            DashboardScreen(
-                                stepCounterManager = stepCounterManager,
-                                notificationHelper = notificationHelper
-                            )
-                        } else {
-                            // Mbrojtje në rast se emulatori nuk i mbështet sensorët
-                            DashboardScreen(
-                                stepCounterManager = StepCounterManager(this),
-                                notificationHelper = NotificationHelper(this)
-                            )
+            // Të dhënat e Profilit ruhen këtu që të mos fshihen kur klikon X
+            var userWeight by remember { mutableStateOf("75") }
+            var userHeight by remember { mutableStateOf("178") }
+            var userAge by remember { mutableStateOf("22") }
+
+            when (currentScreen) {
+                "login" -> {
+                    LoginScreen(
+                        onLoginSuccess = { username ->
+                            loggedInUsername = username
+                            currentScreen = "dashboard"
                         }
-                    } else {
-                        LoginScreen(
-                            onLoginSuccess = { isLoggedIn = true }
-                        )
-                    }
+                    )
+                }
+                "dashboard" -> {
+                    DashboardScreen(
+                        stepCounterManager = stepCounterManager,
+                        notificationHelper = notificationHelper,
+                        username = loggedInUsername,
+                        onOpenProfile = { currentScreen = "profile" },
+                        onLogout = { currentScreen = "login" }
+                    )
+                }
+                "profile" -> {
+                    ProfileScreen(
+                        username = loggedInUsername,
+                        weight = userWeight,
+                        onWeightChange = { userWeight = it },
+                        height = userHeight,
+                        onHeightChange = { userHeight = it },
+                        age = userAge,
+                        onAgeChange = { userAge = it },
+                        onBackToDashboard = { currentScreen = "dashboard" } // Kjo kthen mbrapa te Dashboard
+                    )
                 }
             }
         }

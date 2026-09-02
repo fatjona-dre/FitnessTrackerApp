@@ -1,9 +1,6 @@
 package com.example.fitnesstrackerapp.data.local
 
-import androidx.room.Dao
-import androidx.room.Insert
-import androidx.room.OnConflictStrategy
-import androidx.room.Query
+import androidx.room.*
 
 @Dao
 interface UserDao {
@@ -12,4 +9,7 @@ interface UserDao {
 
     @Query("SELECT * FROM users WHERE email = :email AND passwordHash = :password LIMIT 1")
     suspend fun loginUser(email: String, password: String): UserEntity?
+
+    @Update
+    suspend fun updateUserProfile(user: UserEntity)
 }
