@@ -7,6 +7,7 @@ import androidx.compose.runtime.*
 import com.example.fitnesstrackerapp.notifications.NotificationHelper
 import com.example.fitnesstrackerapp.sensors.StepCounterManager
 import com.example.fitnesstrackerapp.ui.dashboard.DashboardScreen
+import com.example.fitnesstrackerapp.ui.dashboard.FitnessTrackerAppTheme
 import com.example.fitnesstrackerapp.ui.login.LoginScreen
 import com.example.fitnesstrackerapp.ui.profile.ProfileScreen
 
@@ -22,16 +23,32 @@ class MainActivity : ComponentActivity() {
         notificationHelper = NotificationHelper(this)
 
         setContent {
-            // Shteti i faqes kryesore: "login", "dashboard", apo "profile"
-            var currentScreen by remember { mutableStateOf("login") }
-            var loggedInUsername by remember { mutableStateOf("Përdorues") }
+            FitnessTrackerAppTheme {
+            // Shteti i faqes kryesore:
+            // "login", "dashboard", apo "profile"
+            var currentScreen by remember {
+                mutableStateOf("login")
+            }
 
-            // Të dhënat e Profilit ruhen këtu që të mos fshihen kur klikon X
-            var userWeight by remember { mutableStateOf("75") }
-            var userHeight by remember { mutableStateOf("178") }
-            var userAge by remember { mutableStateOf("22") }
+            var loggedInUsername by remember {
+                mutableStateOf("Përdorues")
+            }
+
+            // Të dhënat e profilit
+            var userWeight by remember {
+                mutableStateOf("75")
+            }
+
+            var userHeight by remember {
+                mutableStateOf("178")
+            }
+
+            var userAge by remember {
+                mutableStateOf("22")
+            }
 
             when (currentScreen) {
+
                 "login" -> {
                     LoginScreen(
                         onLoginSuccess = { username ->
@@ -40,28 +57,48 @@ class MainActivity : ComponentActivity() {
                         }
                     )
                 }
+
                 "dashboard" -> {
                     DashboardScreen(
                         stepCounterManager = stepCounterManager,
                         notificationHelper = notificationHelper,
                         username = loggedInUsername,
-                        onOpenProfile = { currentScreen = "profile" },
-                        onLogout = { currentScreen = "login" }
+
+                        onOpenProfile = {
+                            currentScreen = "profile"
+                        },
+
+                        onLogout = {
+                            currentScreen = "login"
+                        }
                     )
                 }
+
                 "profile" -> {
                     ProfileScreen(
                         username = loggedInUsername,
+
                         weight = userWeight,
-                        onWeightChange = { userWeight = it },
+                        onWeightChange = {
+                            userWeight = it
+                        },
+
                         height = userHeight,
-                        onHeightChange = { userHeight = it },
+                        onHeightChange = {
+                            userHeight = it
+                        },
+
                         age = userAge,
-                        onAgeChange = { userAge = it },
-                        onBackToDashboard = { currentScreen = "dashboard" } // Kjo kthen mbrapa te Dashboard
+                        onAgeChange = {
+                            userAge = it
+                        },
+
+                        onBackToDashboard = {
+                            currentScreen = "dashboard"
+                        }
                     )
                 }
             }
         }
     }
-}
+}}
