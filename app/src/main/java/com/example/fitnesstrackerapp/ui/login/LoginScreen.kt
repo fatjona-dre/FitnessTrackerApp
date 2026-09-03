@@ -15,6 +15,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -22,11 +23,12 @@ import androidx.compose.ui.unit.dp
 import com.example.fitnesstrackerapp.data.remote.LoginRequest
 import com.example.fitnesstrackerapp.data.remote.RetrofitClient
 import kotlinx.coroutines.launch
-import androidx.compose.runtime.rememberCoroutineScope
 
 @Composable
 fun LoginScreen(
-    onLoginSuccess: (String) -> Unit
+    onLoginSuccess: (String) -> Unit,
+    onRegister: () -> Unit,
+    onForgotPassword: () -> Unit
 ) {
     var email by remember { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
@@ -73,6 +75,7 @@ fun LoginScreen(
                 scope.launch {
                     try {
                         loading = true
+                        message = ""
 
                         val response = RetrofitClient.authApi.login(
                             LoginRequest(email, password)
@@ -81,8 +84,14 @@ fun LoginScreen(
                         message = response.message
                         onLoginSuccess(response.username)
 
+                    } catch (e: retrofit2.HttpException) {
+                        if (e.code() == 401) {
+                            message = "Email ose fjalëkalim i gabuar. Provo përsëri."
+                        } else {
+                            message = "Diçka shkoi gabim. Provo përsëri."
+                        }
                     } catch (e: Exception) {
-                        message = "ERROR: ${e.javaClass.simpleName}\n${e.message}"
+                        message = "Nuk u arrit lidhja me serverin."
                     } finally {
                         loading = false
                     }
@@ -95,6 +104,24 @@ fun LoginScreen(
                 if (loading) "Duke u kyçur..."
                 else "Kyçu"
             )
+        }
+
+        Spacer(modifier = Modifier.height(8.dp))
+
+        Button(
+            onClick = onRegister,
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Text("Krijo llogari")
+        }
+
+        Spacer(modifier = Modifier.height(8.dp))
+
+        Button(
+            onClick = onForgotPassword,
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Text("Kam harruar password-in")
         }
 
         Spacer(modifier = Modifier.height(12.dp))

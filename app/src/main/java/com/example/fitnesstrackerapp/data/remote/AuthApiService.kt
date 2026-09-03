@@ -23,6 +23,12 @@ data class ForgotPasswordRequest(
     val email: String
 )
 
+data class ResetPasswordRequest(
+    val email: String,
+    val resetCode: String,
+    val newPassword: String
+)
+
 interface AuthApiService {
 
     @POST("api/Auth/register")
@@ -38,13 +44,22 @@ interface AuthApiService {
     @POST("api/Auth/verify")
     suspend fun verify(
         @Body request: VerifyRequest
-    ): String
+    ): VerifyResponse
 
     @POST("api/Auth/forgot-password")
     suspend fun forgotPassword(
         @Body request: ForgotPasswordRequest
     ): ForgotPasswordResponse
+
+    @POST("api/Auth/reset-password")
+    suspend fun resetPassword(
+        @Body request: ResetPasswordRequest
+    ): VerifyResponse
 }
+
+data class VerifyResponse(
+    val message: String
+)
 
 data class RegisterResponse(
     val message: String,

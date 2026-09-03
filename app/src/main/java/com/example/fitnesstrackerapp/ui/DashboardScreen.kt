@@ -1,7 +1,9 @@
 package com.example.fitnesstrackerapp.ui.dashboard
 
 import android.Manifest
+import android.content.pm.PackageManager
 import android.os.Build
+import androidx.core.content.ContextCompat
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.*
@@ -48,6 +50,7 @@ fun DashboardScreen(
     var temperature by remember { mutableStateOf("Po ngarkohet...") }
     val scope = rememberCoroutineScope()
 
+    val context = androidx.compose.ui.platform.LocalContext.current
     // Permission Launcher for Android 13+ Notifications
     val permissionLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.RequestPermission()
@@ -202,15 +205,30 @@ fun DashboardScreen(
         Button(
             onClick = {
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                    permissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+
+                    val permissionGranted = ContextCompat.checkSelfPermission(
+                        context,
+                        Manifest.permission.POST_NOTIFICATIONS
+                    ) == PackageManager.PERMISSION_GRANTED
+
+                    if (permissionGranted) {
+                        notificationHelper.sendGoalReachedNotification(totalSteps)
+                    } else {
+                        permissionLauncher.launch(
+                            Manifest.permission.POST_NOTIFICATIONS
+                        )
+                    }
+
                 } else {
                     notificationHelper.sendGoalReachedNotification(totalSteps)
                 }
             },
             modifier = Modifier.fillMaxWidth(),
-            colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF673AB7))
+            colors = ButtonDefaults.buttonColors(
+                containerColor = Color(0xFF673AB7)
+            )
         ) {
-            Text(text = "Testo Njoftimin Lokale 🔔")
+            Text(text = "Aktivizo Njoftimin")
         }
     }
 }
